@@ -84,7 +84,7 @@ fun CleanScreen(model: MainViewModel) {
             item {
                 Panel {
                     Heading("Ilovalar keshi")
-                    Muted("Android boshqa ilovalar keshini to'g'ridan-to'g'ri o'chirishga ruxsat bermaydi. Bu tugma tizimning o'z oynasini ochadi va tasdiqni siz berasiz.")
+                    Muted("Android boshqa ilovalar keshini to'g'ridan-to'g'ri o'chirishga ruxsat bermaydi. Bu tugma tizimning o'z oynasini ochadi va tasdiqni siz berasiz. U keshning faqat tashqi qismini tozalaydi, shuning uchun bo'shagan joy kam bo'lishi mumkin.")
                     OutlinedButton(
                         enabled = model.fileAccess,
                         onClick = {
