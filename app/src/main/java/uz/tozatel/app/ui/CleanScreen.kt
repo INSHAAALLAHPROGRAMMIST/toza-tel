@@ -1,8 +1,11 @@
 package uz.tozatel.app.ui
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Build
 import android.os.storage.StorageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
@@ -18,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import uz.tozatel.app.MainViewModel
 import uz.tozatel.app.core.Category
 import uz.tozatel.app.core.FileItem
@@ -29,12 +31,18 @@ private const val PREVIEW = 50
 
 @Composable
 fun CleanScreen(model: MainViewModel) {
-    val context = LocalContext.current
     var confirm by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf<Category?>(null) }
     val scan = model.scan
     val selected = model.selectedJunk()
     val size = selected.sumOf { it.size }
+    var cacheResult by remember { mutableStateOf<String?>(null) }
+    val cacheDialog = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) {
+        cacheResult = if (it.resultCode == Activity.RESULT_OK) "Kesh tozalandi." else "Kesh tozalanmadi."
+        model.refresh()
+    }
 
     Page {
         if (!model.fileAccess) {
@@ -79,8 +87,16 @@ fun CleanScreen(model: MainViewModel) {
                     Muted("Android boshqa ilovalar keshini to'g'ridan-to'g'ri o'chirishga ruxsat bermaydi. Bu tugma tizimning o'z oynasini ochadi va tasdiqni siz berasiz.")
                     OutlinedButton(
                         enabled = model.fileAccess,
-                        onClick = { context.open(Intent(StorageManager.ACTION_CLEAR_APP_CACHE)) },
+                        onClick = {
+                            cacheResult = null
+                            // ForResult shart: aks holda tizim kim so'rayotganini bilmay, oynani ko'rsatmaydi.
+                            runCatching { cacheDialog.launch(Intent(StorageManager.ACTION_CLEAR_APP_CACHE)) }
+                                .onFailure { cacheResult = "Bu telefonda tizim oynasi yo'q." }
+                        },
                     ) { Text("Keshni tizim orqali tozalash") }
+                    if (!model.fileAccess) Muted("Avval yuqoridagi tugma orqali fayllarga ruxsat bering.")
+                    cacheResult?.let { Text(it) }
+                    Muted("Oyna chiqmasa: \"Dasturlar\" sahifasida \"Kesh\" bo'yicha saralang, ilovaning \"Sozlamalar\"ini oching, \"Xotira\" bo'limida keshni tozalang.")
                 }
             }
         }

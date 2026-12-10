@@ -77,6 +77,23 @@ def exists(path):
     return sh(f"[ -e '{path}' ] && echo ha || echo yoq").strip() == "ha"
 
 
+def check_cache_dialog():
+    """Tizimning kesh oynasi haqiqatan ochilishini va natija ilovaga qaytishini tekshiradi."""
+    tap("Keshni tizim orqali tozalash")
+    end = time.time() + 30
+    while time.time() < end:
+        buttons = [n for n in nodes() if n.get("package") != PKG and n.get("text", "").lower() == "clear"]
+        if buttons:
+            screenshot("6-kesh-oynasi")
+            tap_node(buttons[0])
+            find("Kesh tozalandi")
+            return
+        time.sleep(2)
+    screenshot("xato")
+    texts = [(n.get("package"), n.get("text")) for n in nodes() if n.get("text")]
+    raise SystemExit(f"Tizimning kesh oynasi chiqmadi. Ekranda: {texts}")
+
+
 def main():
     os.makedirs(SHOTS, exist_ok=True)
     api = int(sh("getprop ro.build.version.sdk").strip())
@@ -119,6 +136,9 @@ def main():
     if left or lost:
         screenshot("xato")
         raise SystemExit(f"O'chmay qoldi: {left}; noto'g'ri o'chdi: {lost}")
+
+    if api >= 30:
+        check_cache_dialog()
 
     tap("Dasturlar", scroll=False)
     find("Qidirish")

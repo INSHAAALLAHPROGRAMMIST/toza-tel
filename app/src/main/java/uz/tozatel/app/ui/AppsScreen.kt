@@ -34,7 +34,7 @@ import uz.tozatel.app.core.Junk
 import uz.tozatel.app.data.AppEntry
 import uz.tozatel.app.data.Device
 
-private enum class Sort(val title: String) { SIZE("Hajm"), DATE("Yangi"), UNUSED("Ishlatilmagan"), NAME("Nomi") }
+private enum class Sort(val title: String) { SIZE("Hajm"), CACHE("Kesh"), DATE("Yangi"), UNUSED("Ishlatilmagan"), NAME("Nomi") }
 
 private const val YEAR_2008 = 1_199_145_600_000L
 
@@ -51,6 +51,7 @@ fun AppsScreen(model: MainViewModel) {
         .let { list ->
             when (sort) {
                 Sort.SIZE -> list.sortedByDescending { it.size }
+                Sort.CACHE -> list.sortedByDescending { it.cache ?: 0L }
                 Sort.DATE -> list.sortedByDescending { it.installed }
                 Sort.UNUSED -> list.sortedBy { it.lastUsed ?: 0L }
                 Sort.NAME -> list.sortedBy { it.label.lowercase() }
@@ -72,7 +73,7 @@ fun AppsScreen(model: MainViewModel) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Sort.entries
-                    .filter { model.usageAccess || it != Sort.UNUSED }
+                    .filter { model.usageAccess || (it != Sort.UNUSED && it != Sort.CACHE) }
                     .forEach {
                         FilterChip(selected = sort == it, onClick = { sort = it }, label = { Text(it.title) })
                     }
