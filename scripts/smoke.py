@@ -77,6 +77,20 @@ def exists(path):
     return sh(f"[ -e '{path}' ] && echo ha || echo yoq").strip() == "ha"
 
 
+def check_cache_list():
+    """Kesh ro'yxatidan ilova sozlamalari ochilishini tekshiradi."""
+    find("Jami kesh")
+    tap("Ochish")
+    time.sleep(3)
+    if not any(n.get("package") == "com.android.settings" for n in nodes()):
+        screenshot("xato")
+        raise SystemExit("Ilova sozlamalari ochilmadi")
+    screenshot("7-ilova-sozlamalari")
+    sh("input keyevent BACK")
+    time.sleep(3)
+    screenshot("8-kesh-royxati")
+
+
 def check_cache_dialog():
     """Tizimning kesh oynasi haqiqatan ochilishini va natija ilovaga qaytishini tekshiradi."""
     tap("Keshni tizim orqali tozalash")
@@ -137,6 +151,7 @@ def main():
         screenshot("xato")
         raise SystemExit(f"O'chmay qoldi: {left}; noto'g'ri o'chdi: {lost}")
 
+    check_cache_list()
     if api >= 30:
         check_cache_dialog()
 

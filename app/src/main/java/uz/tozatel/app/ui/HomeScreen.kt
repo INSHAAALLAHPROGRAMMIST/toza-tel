@@ -94,6 +94,7 @@ fun HomeScreen(model: MainViewModel, openCleaner: () -> Unit) {
         }
         item {
             TextButton(onClick = { journal = Journal.tail(context) }) { Text("O'chirishlar jurnali") }
+            Muted("Versiya ${context.packageManager.getPackageInfo(context.packageName, 0).versionName}")
         }
     }
 
