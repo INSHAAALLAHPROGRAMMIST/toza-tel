@@ -80,7 +80,12 @@ def exists(path):
 def check_cache_list():
     """Kesh ro'yxatidan ilova sozlamalari ochilishini tekshiradi."""
     find("Jami kesh")
-    tap("Ochish")
+    # Toza emulyatorda katta kesh bo'lmasligi mumkin (Android 10 da shunday).
+    node = find(("Ochish", "1 MB dan katta"))
+    if node["text"] != "Ochish":
+        screenshot("8-kesh-royxati")
+        return
+    tap_node(node)
     time.sleep(3)
     if not any(n.get("package") == "com.android.settings" for n in nodes()):
         screenshot("xato")
