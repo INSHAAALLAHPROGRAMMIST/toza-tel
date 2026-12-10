@@ -62,6 +62,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         chosenBig = if (path in chosenBig) chosenBig - path else chosenBig + path
     }
 
+    fun clearMessage() {
+        message = null
+    }
+
     fun startScan() {
         if (busy) return
         busy = true

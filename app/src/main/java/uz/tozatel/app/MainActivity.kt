@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
                             tabs.forEachIndexed { index, (title, icon) ->
                                 NavigationBarItem(
                                     selected = tab == index,
-                                    onClick = { tab = index },
+                                    onClick = { model.clearMessage(); tab = index },
                                     icon = { Icon(icon, contentDescription = null) },
                                     label = { Text(title, maxLines = 1) },
                                 )

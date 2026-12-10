@@ -122,7 +122,9 @@ def main():
 
     tap("Dasturlar", scroll=False)
     find("Qidirish")
-    time.sleep(3)
+    # Toza emulyatorda faqat tizim ilovalari bor: ro'yxat shular bilan tekshiriladi.
+    tap("Tizim ilovalari", scroll=False)
+    find("Sozlamalar")
     screenshot("4-dasturlar")
 
     tap("Katta fayllar", scroll=False)
