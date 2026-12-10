@@ -36,6 +36,8 @@ import uz.tozatel.app.data.Device
 
 private enum class Sort(val title: String) { SIZE("Hajm"), DATE("Yangi"), UNUSED("Ishlatilmagan"), NAME("Nomi") }
 
+private const val YEAR_2008 = 1_199_145_600_000L
+
 @Composable
 fun AppsScreen(model: MainViewModel) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -106,7 +108,8 @@ private fun AppRow(app: AppEntry) {
                     buildString {
                         append(Junk.formatSize(app.size))
                         app.cache?.let { append(" · kesh ${Junk.formatSize(it)}") }
-                        append(" · o'rnatilgan ${date(app.installed)}")
+                        // Ayrim tizim ilovalarida sana yozilmagan (1970-yil chiqadi).
+                        if (app.installed > YEAR_2008) append(" · o'rnatilgan ${date(app.installed)}")
                         app.lastUsed?.let { append(" · ishlatilgan ${date(it)}") }
                     },
                 )
