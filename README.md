@@ -2,6 +2,8 @@
 
 **Reklamasiz, internetsiz Android tozalagichi.** [TozaPC](https://github.com/INSHAAALLAHPROGRAMMIST/toza-pc)ning telefon uchun ukasi: chiqindi va katta fayllarni topadi, ilovalarni hajmi bo'yicha ko'rsatadi, shubhali huquqlarga ega ilovalardan ogohlantiradi.
 
+<img src="docs/ekran-tozalash.png" width="260" alt="Ekran rasmi"> <img src="docs/ekran-dasturlar.png" width="260" alt="Ekran rasmi">
+
 Ilovada **internet ruxsati umuman yo'q**, shuning uchun u hech qayerga ma'lumot yubora olmaydi. Buni har bir yig'ishda GitHub avtomatik tekshiradi.
 
 ## Imkoniyatlar
