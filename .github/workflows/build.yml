@@ -57,6 +57,16 @@ jobs:
           name: TozaTel
           path: out/
 
+      - name: SMS sinov ilovasi (Release'ga kirmaydi)
+        run: |
+          python3 scripts/probe.py probe/TozaTel-sinov-SMS.apk
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$aapt2" dump permissions probe/TozaTel-sinov-SMS.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sinov-SMS
+          path: probe/*.apk
+
   smoke:
     needs: build
     runs-on: ubuntu-latest
