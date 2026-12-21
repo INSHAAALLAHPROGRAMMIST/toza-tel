@@ -70,7 +70,7 @@ fun HomeScreen(model: MainViewModel, openCleaner: () -> Unit) {
                             .padding(vertical = 4.dp),
                     ) {
                         Text(app.label)
-                        Muted(date(app.installed))
+                        Muted(listOfNotNull(date(app.installed), app.source).joinToString(" · "))
                     }
                 }
             }
@@ -78,7 +78,7 @@ fun HomeScreen(model: MainViewModel, openCleaner: () -> Unit) {
         item {
             Panel {
                 Heading("Maxsus huquqli ilovalar")
-                Muted("Bu ilovalar ekranni yoki bildirishnomalarni o'qishi, qurilmani boshqarishi mumkin. Tanimasangiz, huquqini oling yoki o'chiring.")
+                Muted("Bu ilovalar ekran, SMS yoki bildirishnomalarni o'qishi, qurilmani boshqarishi mumkin. Bu o'z-o'zidan yomon degani emas: tanimasangiz, huquqini oling yoki o'chiring.")
                 if (model.powerful.isEmpty()) Text("Uchinchi tomon ilovalarida bunday huquq topilmadi.")
                 model.powerful.forEach { app ->
                     Column(
@@ -86,8 +86,12 @@ fun HomeScreen(model: MainViewModel, openCleaner: () -> Unit) {
                             .clickable { context.open(Device.appSettings(app.pkg)) }
                             .padding(vertical = 4.dp),
                     ) {
-                        Text(app.label, color = MaterialTheme.colorScheme.error)
+                        Text(
+                            app.label,
+                            color = if (app.smsOnly) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+                        )
                         Muted(app.powers.joinToString(", "))
+                        Muted(app.source)
                     }
                 }
             }

@@ -114,6 +114,7 @@ private fun AppRow(app: AppEntry) {
                         app.lastUsed?.let { append(" · ishlatilgan ${date(it)}") }
                     },
                 )
+                app.source?.let { Muted(it) }
             }
         }
         Row {

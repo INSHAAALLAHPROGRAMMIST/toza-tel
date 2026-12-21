@@ -10,14 +10,18 @@ Ilovada **internet ruxsati umuman yo'q**, shuning uchun u hech qayerga ma'lumot 
 
 | Sahifa | Nima qiladi |
 |---|---|
-| **Bosh sahifa** | Xotira holati, so'nggi 14 kunda o'rnatilgan ilovalar, ekranni yoki bildirishnomalarni o'qiy oladigan ilovalar, o'chirishlar jurnali |
+| **Bosh sahifa** | Xotira holati, so'nggi 14 kunda o'rnatilgan ilovalar, ekran, SMS yoki bildirishnomalarni o'qiy oladigan ilovalar, o'chirishlar jurnali |
 | **Tozalash** | `.tmp`, `.log`, eskizlar keshi, bo'sh papkalar, chala yuklamalar, `.apk` fayllar; ilovalar keshi uchun tizim oynasi (Android 11+) |
-| **Dasturlar** | Hajm, kesh, o'rnatilgan va ishlatilgan sana bo'yicha saralash; telefon bilan yoqiladiganlar; sozlamalarini ochish va o'chirish |
+| **Dasturlar** | Hajm, kesh, o'rnatilgan va ishlatilgan sana bo'yicha saralash; telefon bilan yoqiladiganlar; qayerdan o'rnatilgani; sozlamalarini ochish va o'chirish |
 | **Katta fayllar** | 50 MB dan katta fayllar |
 
 ## Nima qila olmaydi
 
 Android xavfsizlik qoidalari tufayli oddiy ilova boshqa ilovaning ichki fayllariga tega olmaydi va uni majburan to'xtata olmaydi. "Telefonni tezlatish" yoki "RAM tozalash" tugmasi ataylab yo'q: bunday tugmalar amalda foyda bermaydi.
+
+## Ilova qayerdan o'rnatilgani
+
+Play Market, boshqa do'kon, messenjer, fayl menejeri yoki brauzer Android aytgan ma'lumot bo'yicha ko'rsatiladi. APK fayl tizimning o'rnatish oynasi orqali o'rnatilgan bo'lsa, uni qaysi ilovada (Telegram yoki fayl menejeri) ochganingizni Android aytmaydi: "APK fayldan" deb yoziladi. Android 11 dan eski telefonlarda bu ma'lumot kamroq ishonchli.
 
 ## Xavfsizlik
 

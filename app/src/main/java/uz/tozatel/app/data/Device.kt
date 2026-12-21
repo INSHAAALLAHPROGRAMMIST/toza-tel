@@ -16,8 +16,10 @@ import android.os.Environment
 import android.os.Process
 import android.os.StatFs
 import android.provider.Settings
+import android.provider.Telephony
 import android.view.accessibility.AccessibilityManager
 import androidx.core.app.NotificationManagerCompat
+import uz.tozatel.app.core.Sources
 import java.io.File
 
 data class AppEntry(
@@ -30,10 +32,19 @@ data class AppEntry(
     val cache: Long?,
     val lastUsed: Long?,
     val bootStart: Boolean,
+    /** Qayerdan o'rnatilgani (tizim ilovalarida yo'q). */
+    val source: String?,
 )
 
 /** Qurilmani boshqarish yoki kuzatish imkonini beradigan huquqqa ega ilova. */
-data class PowerfulApp(val label: String, val pkg: String, val powers: List<String>)
+data class PowerfulApp(
+    val label: String,
+    val pkg: String,
+    val powers: List<String>,
+    val source: String,
+    /** Faqat SMS huquqi bo'lgan ilova qizil rangda ko'rsatilmaydi. */
+    val smsOnly: Boolean,
+)
 
 data class Storage(val total: Long, val free: Long)
 
@@ -106,12 +117,33 @@ object Device {
                     cache = storage?.cacheBytes,
                     lastUsed = lastUsed[info.packageName]?.takeIf { it > 0 },
                     bootStart = info.packageName in boot,
+                    source = if (isSystem(app)) null else installSource(pm, info.packageName),
                 )
             }
     }
 
     private fun isSystem(app: ApplicationInfo) =
         app.flags and ApplicationInfo.FLAG_SYSTEM != 0
+
+    @Suppress("DEPRECATION")
+    private fun installSource(pm: PackageManager, pkg: String): String {
+        var initiating: String? = null
+        var installing: String? = null
+        runCatching {
+            if (Build.VERSION.SDK_INT >= 30) {
+                val info = pm.getInstallSourceInfo(pkg)
+                initiating = info.initiatingPackageName
+                installing = info.installingPackageName
+            } else {
+                installing = pm.getInstallerPackageName(pkg)
+            }
+        }
+        val source = Sources.classify(initiating, installing)
+        val viaName = source.via?.let { via ->
+            runCatching { pm.getApplicationInfo(via, 0).loadLabel(pm).toString() }.getOrNull()
+        }
+        return Sources.describe(source, viaName)
+    }
 
     fun powerfulApps(context: Context): List<PowerfulApp> {
         val pm = context.packageManager
@@ -129,11 +161,31 @@ object Device {
         NotificationManagerCompat.getEnabledListenerPackages(context)
             .forEach { add(it, "bildirishnomalarni o'qiydi") }
 
+        val strong = found.keys.toSet()
+        val defaultSms = Telephony.Sms.getDefaultSmsPackage(context)
+        pm.getInstalledPackages(0).forEach { info ->
+            val app = info.applicationInfo ?: return@forEach
+            if (isSystem(app)) return@forEach
+            fun granted(permission: String) =
+                pm.checkPermission(permission, info.packageName) == PackageManager.PERMISSION_GRANTED
+            Sources.smsPower(
+                read = granted(Manifest.permission.READ_SMS),
+                receive = granted(Manifest.permission.RECEIVE_SMS),
+                isDefaultSmsApp = info.packageName == defaultSms,
+            )?.let { add(info.packageName, it) }
+        }
+
         return found.mapNotNull { (pkg, powers) ->
             val app = runCatching { pm.getApplicationInfo(pkg, 0) }.getOrNull()
                 ?: return@mapNotNull null
             if (isSystem(app) || pkg == context.packageName) return@mapNotNull null
-            PowerfulApp(app.loadLabel(pm).toString(), pkg, powers)
+            PowerfulApp(
+                label = app.loadLabel(pm).toString(),
+                pkg = pkg,
+                powers = powers,
+                source = installSource(pm, pkg),
+                smsOnly = pkg !in strong,
+            )
         }
     }
 }

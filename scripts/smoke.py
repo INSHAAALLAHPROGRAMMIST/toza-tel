@@ -4,10 +4,12 @@ tozalaydi va kerakli fayllar o'chib, qolganlari joyida turganini tekshiradi.
 Ishlatish: python3 scripts/smoke.py TozaTel.apk ekranlar_papkasi
 """
 
+import glob
 import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import xml.etree.ElementTree as ET
 
@@ -77,6 +79,42 @@ def exists(path):
     return sh(f"[ -e '{path}' ] && echo ha || echo yoq").strip() == "ha"
 
 
+def install_probe():
+    """SMS ruxsatli, kodsiz sinov ilovasini yig'ib o'rnatadi ("Play Market" deb yozdirib)."""
+    home = os.environ["ANDROID_HOME"]
+    tools = sorted(glob.glob(f"{home}/build-tools/*"))[-1]
+    android_jar = sorted(glob.glob(f"{home}/platforms/*/android.jar"))[-1]
+    work = tempfile.mkdtemp()
+    manifest, raw, apk, key = (os.path.join(work, n) for n in ("AndroidManifest.xml", "raw.apk", "probe.apk", "key.p12"))
+    with open(manifest, "w") as f:
+        f.write(
+            '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="uz.tozatel.probe">'
+            '<uses-permission android:name="android.permission.READ_SMS"/>'
+            '<uses-permission android:name="android.permission.RECEIVE_SMS"/>'
+            '<application android:label="sms-sinov" android:hasCode="false"/></manifest>'
+        )
+    subprocess.run([f"{tools}/aapt2", "link", "--manifest", manifest, "-I", android_jar, "-o", raw,
+                    "--min-sdk-version", "26", "--target-sdk-version", "34"], check=True)
+    subprocess.run(["keytool", "-genkeypair", "-keystore", key, "-storetype", "pkcs12", "-alias", "sinov",
+                    "-keyalg", "RSA", "-storepass", "sinov123", "-keypass", "sinov123",
+                    "-dname", "CN=sinov"], check=True, capture_output=True)
+    aligned = os.path.join(work, "aligned.apk")
+    subprocess.run([f"{tools}/zipalign", "-f", "4", raw, aligned], check=True)
+    subprocess.run([f"{tools}/apksigner", "sign", "--ks", key, "--ks-pass", "pass:sinov123",
+                    "--out", apk, aligned], check=True)
+    adb("install", "-i", "com.android.vending", apk)
+    sh("pm grant uz.tozatel.probe android.permission.READ_SMS")
+
+
+def check_source_and_sms(api):
+    """Bosh sahifada SMS huquqi va o'rnatilish manbasi ko'rinishini tekshiradi."""
+    find("sms-sinov")
+    find("SMS o'qiy oladi")
+    # Android 11+ haqiqiy boshlovchini (ADB) aytadi: "Play Market" degan yozuvga ishonilmaydi.
+    find("Manbasi noma'lum" if api >= 30 else "Play Market'dan")
+    screenshot("9-sms-va-manba")
+
+
 def check_cache_list():
     """Kesh ro'yxatidan ilova sozlamalari ochilishini tekshiradi."""
     find("Jami kesh")
@@ -136,10 +174,13 @@ def main():
         sh(f"touch -d 2020-01-01T00:00:00 {path}")
     sh("dd if=/dev/zero of=/sdcard/Download/katta.bin bs=1048576 count=60")
 
+    install_probe()
+
     adb("logcat", "-c")
     sh(f"am start -W -n {PKG}/.MainActivity")
     find("Telefon xotirasi")
     screenshot("1-bosh-sahifa")
+    check_source_and_sms(api)
 
     tap("Tozalash", scroll=False)
     tap("Tekshirish")
