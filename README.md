@@ -2,6 +2,8 @@
 
 **Reklamasiz, internetsiz Android tozalagichi.** [TozaPC](https://github.com/INSHAAALLAHPROGRAMMIST/toza-pc)ning telefon uchun ukasi: chiqindi va katta fayllarni topadi, ilovalarni hajmi bo'yicha ko'rsatadi, shubhali huquqlarga ega ilovalardan ogohlantiradi.
 
+[TozaTel sahifasi](https://asqotar.uz/ilova/toza-tel/)
+
 <img src="docs/ekran-tozalash.png" width="260" alt="Ekran rasmi"> <img src="docs/ekran-dasturlar.png" width="260" alt="Ekran rasmi">
 
 Ilovada **internet ruxsati umuman yo'q**, shuning uchun u hech qayerga ma'lumot yubora olmaydi. Buni har bir yig'ishda GitHub avtomatik tekshiradi.
@@ -21,7 +23,17 @@ Android xavfsizlik qoidalari tufayli oddiy ilova boshqa ilovaning ichki fayllari
 
 ## Ilova qayerdan o'rnatilgani
 
-Play Market, boshqa do'kon, messenjer, fayl menejeri yoki brauzer Android aytgan ma'lumot bo'yicha ko'rsatiladi. APK fayl tizimning o'rnatish oynasi orqali o'rnatilgan bo'lsa, uni qaysi ilovada (Telegram yoki fayl menejeri) ochganingizni Android aytmaydi: "APK fayldan" deb yoziladi. Android 11 dan eski telefonlarda bu ma'lumot kamroq ishonchli.
+Play Market, boshqa do'kon, messenjer, fayl menejeri yoki brauzer Android aytgan ma'lumot bo'yicha ko'rsatiladi. APK fayl tizimning o'rnatish oynasi orqali o'rnatilgan bo'lsa, uni qaysi ilovada (Telegram yoki fayl menejeri) ochganingizni Android aytmaydi: "APK fayldan" deb yoziladi. Android 11 dan eski telefonlarda bu ma'lumot kamroq ishonchli: "Play Market" yozuvini APK ochgan ilova o'zi yozdirishi mumkin.
+
+## Maxsus huquqli ilovalar
+
+Bosh sahifada ekranni o'qiy oladigan va boshqaradigan, qurilma administratori bo'lgan, bildirishnomalarni yoki SMS'ni o'qiy oladigan ilovalar ko'rsatiladi. SMS belgisi faqat ruxsat haqiqatan berilgan bo'lsa chiqadi.
+
+Cheklovlar:
+
+- Tizim ilovalari bu ro'yxatga kirmaydi.
+- Ro'yxatda turishi ilova zararli degani emas: TozaTel antivirus emas, ilovalarning nima qilayotganini tekshirmaydi.
+- Ro'yxatning bo'shligi telefon toza degani emas: boshqa turdagi huquqlar bu yerda ko'rsatilmaydi.
 
 ## Xavfsizlik
 
